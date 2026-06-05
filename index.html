@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learner's Grade</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+    integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+    integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyGVqMPDzJS41l4eC4oqz6oE1Gc5eGQ=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface2: #f8f9fa;
+      --surface3: #e9ecef;
+      --text: #1a1a2e;
+      --text2: #555;
+      --text3: #888;
+      --border: #dee2e6;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: #eef2ff;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+      --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --transition: 0.2s ease;
+      --gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #16213e;
+      --surface3: #1e2a4a;
+      --text: #e4e4e7;
+      --text2: #a1a1aa;
+      --text3: #71717a;
+      --border: #2d2d4a;
+      --primary-light: #1e1b4b;
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background var(--transition), color var(--transition);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    [data-theme="dark"] header {
+      background: rgba(26, 26, 46, 0.92);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      white-space: nowrap;
+    }
+
+    .logo svg {
+      -webkit-text-fill-color: initial;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Toggle */
+    .toggle-group {
+      display: flex;
+      background: var(--surface2);
+      border-radius: var(--radius-xs);
+      padding: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-btn {
+      border: none;
+      background: none;
+      padding: 0.35rem 0.7rem;
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--text2);
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .toggle-btn:hover:not(.active) {
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: var(--radius-xs);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: var(--font);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-outline {
+      background: none;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-ghost {
+      background: none;
+      color: var(--text2);
+      padding: 0.4rem 0.6rem;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      justify-content: center;
+      border-radius: var(--radius-xs);
+    }
+
+    /* Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+      border: 1px solid var(--border);
+      transition: var(--transition);
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card:hover {
+      box-shadow: var(--card-shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .summary-card .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text3);
+      margin-bottom: 0.3rem;
+    }
+
+    .summary-card .value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .summary-card .sub {
+      font-size: 0.8rem;
+      color: var(--text2);
+      margin-top: 0.15rem;
+    }
+
+    .summary-card .icon {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 2rem;
+      opacity: 0.1;
+      color: var(--primary);
+    }
+
+    .summary-card.gpa {
+      border-left: 4px solid var(--primary);
+    }
+
+    .summary-card.cgpa {
+      border-left: 4px solid var(--success);
+    }
+
+    .summary-card.credits {
+      border-left: 4px solid var(--warning);
+    }
+
+    .summary-card.qp {
+      border-left: 4px solid #f472b6;
+    }
+
+    /* Session Control */
+    .session-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .session-bar .label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text2);
+      margin-right: 0.25rem;
+      white-space: nowrap;
+    }
+
+    .session-select {
+      padding: 0.4rem 0.75rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: var(--font);
+      cursor: pointer;
+      min-width: 140px;
+    }
+
+    .session-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .session-tabs {
+      display: flex;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .session-tab {
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text2);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: var(--font);
+    }
+
+    .session-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .session-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .session-tab .badge {
+      display: inline-block;
+      background: var(--surface3);
+      border-radius: 10px;
+      padding: 0 0.45rem;
+      font-size: 0.7rem;
+      margin-left: 0.3rem;
+    }
+
+    .session-tab.active .badge {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Form */
+    .course-form {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      margin: 1rem 0;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 120px 100px auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .form-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-input {
+      padding: 0.55rem 0.75rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-family: var(--font);
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .form-input::placeholder {
+      color: var(--text3);
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    thead th {
+      background: var(--surface2);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text2);
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--surface2);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .grade-A,
+    .grade-B {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .grade-C {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .grade-D {
+      color: #f97316;
+      font-weight: 600;
+    }
+
+    .grade-E,
+    .grade-F {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text3);
+    }
+
+    .empty-state .icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.3;
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      max-width: 420px;
+      width: 100%;
+      border: 1px solid var(--border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h3 {
+      margin-bottom: 1rem;
+      font-size: 1.05rem;
+    }
+
+    .modal .actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    /* Tooltip */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 2000;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #fff;
+      transform: translateY(calc(100% + 2rem));
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    .toast.info {
+      background: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .form-row .btn {
+        grid-column: span 2;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .session-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .session-tabs {
+        flex-wrap: wrap;
+      }
+
+      .header-inner {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row .btn {
+        grid-column: span 1;
+      }
+
+      .container {
+        padding: 0 0.75rem;
+      }
+    }
+
+    /* Print */
+    @media print {
+
+      header,
+      .session-bar,
+      .course-form,
+      .table-header .btn {
+        display: none !important;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .table-wrap {
+        border: 1px solid #ddd;
+        break-inside: avoid;
+      }
+
+      .summary-card {
+        border: 1px solid #ddd;
+        break-inside: avoid;
+      }
+    }
+
+    /* Export loading */
+    .export-loading {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .export-loading.active {
+      display: flex;
+    }
+
+    .export-loading .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container">
+      <div class="header-inner">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c0 1.657 2.686 3 6 3s6-1.343 6-3v-5" />
+          </svg>
+          Learner's Grade
+        </div>
+        <div class="header-actions">
+          <div class="toggle-group">
+            <button class="toggle-btn active" data-theme-btn="light" aria-label="Light mode">☀️</button>
+            <button class="toggle-btn" data-theme-btn="dark" aria-label="Dark mode">🌙</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Summary Cards -->
+    <div class="summary-grid" id="summaryGrid">
+      <div class="summary-card gpa">
+        <div class="icon">🎯</div>
+        <div class="label">Semester GPA</div>
+        <div class="value" id="gpaValue">0.00</div>
+        <div class="sub" id="gpaSub">0 courses</div>
+      </div>
+      <div class="summary-card cgpa">
+        <div class="icon">📊</div>
+        <div class="label">Cumulative GPA</div>
+        <div class="value" id="cgpaValue">0.00</div>
+        <div class="sub" id="cgpaSub">0 semesters</div>
+      </div>
+      <div class="summary-card credits">
+        <div class="icon">📚</div>
+        <div class="label">Total Credits</div>
+        <div class="value" id="creditsValue">0</div>
+        <div class="sub" id="creditsSub">This semester</div>
+      </div>
+      <div class="summary-card qp">
+        <div class="icon">⭐</div>
+        <div class="label">Quality Points</div>
+        <div class="value" id="qpValue">0.00</div>
+        <div class="sub" id="qpSub">This semester</div>
+      </div>
+    </div>
+
+    <!-- Session Bar -->
+    <div class="session-bar">
+      <span class="label">📅 Session</span>
+      <select class="session-select" id="sessionSelect"></select>
+      <button class="btn btn-ghost btn-sm" id="addSessionBtn" title="New Session">➕</button>
+      <button class="btn btn-ghost btn-sm" id="renameSessionBtn" title="Rename Session">✏️</button>
+      <button class="btn btn-ghost btn-sm" id="deleteSessionBtn" title="Delete Session">🗑️</button>
+      <span class="label" style="margin-left:0.5rem;">📖 Semester</span>
+      <div class="session-tabs" id="semesterTabs"></div>
+      <button class="btn btn-ghost btn-sm" id="addSemesterBtn" title="New Semester">➕</button>
+      <button class="btn btn-ghost btn-sm" id="renameSemesterBtn" title="Rename Semester">✏️</button>
+      <button class="btn btn-ghost btn-sm" id="deleteSemesterBtn" title="Delete Semester">🗑️</button>
+    </div>
+
+    <!-- Course Form -->
+    <div class="course-form" id="courseForm">
+      <form id="courseFormEl" autocomplete="off">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="courseName">Course Name</label>
+            <input class="form-input" id="courseName" placeholder="e.g. MATH 101" required>
+          </div>
+          <div class="form-group">
+            <label for="courseScore">Score</label>
+            <input class="form-input" id="courseScore" type="number" min="0" max="100" placeholder="0–100" required>
+          </div>
+          <div class="form-group">
+            <label for="courseCredit">Credit Load</label>
+            <input class="form-input" id="courseCredit" type="number" min="1" max="10" placeholder="Credits" required>
+          </div>
+          <button class="btn btn-primary" id="courseSubmitBtn" type="submit">＋ Add Course</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Course Table -->
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>📋 Courses</h3>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn btn-outline btn-sm" id="exportPdfBtn">📄 PDF</button>
+          <button class="btn btn-outline btn-sm" id="exportPngBtn">🖼️ PNG</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Course</th>
+              <th>Score</th>
+              <th>Credit</th>
+              <th>Grade</th>
+              <th>GP</th>
+              <th>QP</th>
+              <th style="text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="coursesBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="emptyState">
+        <div class="icon">📝</div>
+        <p>No courses yet. Add your first course above!</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3 id="modalTitle">Title</h3>
+      <div id="modalBody"></div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="modalCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="modalConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Export Loading -->
+  <div class="export-loading" id="exportLoading">
+    <div class="spinner"></div>
+  </div>
+
+  <script>
+    // ─── Grading Scale (5.0) ──────────────────────────────────────────
+    const GRADE_SCALE = [
+      { min: 70, max: 100, letter: 'A', points: 5.0 },
+      { min: 60, max: 69, letter: 'B', points: 4.0 },
+      { min: 50, max: 59, letter: 'C', points: 3.0 },
+      { min: 45, max: 49, letter: 'D', points: 2.0 },
+      { min: 40, max: 44, letter: 'E', points: 1.0 },
+      { min: 0, max: 39, letter: 'F', points: 0.0 },
+    ];
+
+    function getGrade(score) {
+      const s = Number(score);
+      for (const g of GRADE_SCALE) {
+        if (s >= g.min && s <= g.max) return g;
+      }
+      return GRADE_SCALE[GRADE_SCALE.length - 1];
+    }
+
+    // ─── State ────────────────────────────────────────────────────────
+    const DEFAULT_SESSION = '2024/2025';
+    const DEFAULT_SEMESTER = '1st Semester';
+
+    let state = loadState();
+
+    function defaultState() {
+      return {
+        sessions: [
+          {
+            name: DEFAULT_SESSION,
+            semesters: [
+              { name: DEFAULT_SEMESTER, courses: [] }
+            ]
+          }
+        ],
+        currentSessionIndex: 0,
+        currentSemesterIndex: 0,
+        theme: 'light',
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('learnersGrade');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.sessions && parsed.sessions.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (_) { }
+      const def = defaultState();
+      saveState(def);
+      return def;
+    }
+
+    function saveState(s) {
+      try {
+        localStorage.setItem('learnersGrade', JSON.stringify(s));
+      } catch (_) { }
+    }
+
+    function persist() {
+      saveState(state);
+    }
+
+    // ─── Getters ──────────────────────────────────────────────────────
+    function currentSession() {
+      return state.sessions[state.currentSessionIndex];
+    }
+
+    function currentSemester() {
+      const sess = currentSession();
+      if (!sess || !sess.semesters.length) {
+        sess.semesters.push({ name: DEFAULT_SEMESTER, courses: [] });
+        state.currentSemesterIndex = 0;
+      }
+      if (state.currentSemesterIndex >= sess.semesters.length) {
+        state.currentSemesterIndex = sess.semesters.length - 1;
+      }
+      return sess.semesters[state.currentSemesterIndex];
+    }
+
+    function allSemesters() {
+      const result = [];
+      for (const sess of state.sessions) {
+        for (const sem of sess.semesters) {
+          result.push({ sessionName: sess.name, semesterName: sem.name, courses: sem.courses });
+        }
+      }
+      return result;
+    }
+
+    // ─── Calculations ─────────────────────────────────────────────────
+    function calcCourse(c) {
+      const g = getGrade(c.score);
+      return {
+        ...c,
+        grade: g.letter,
+        gradePoint: g.points,
+        qualityPoint: g.points * Number(c.credit),
+      };
+    }
+
+    function calcSemester(sem) {
+      const courses = sem.courses.map(calcCourse);
+      const totalCredits = courses.reduce((s, c) => s + Number(c.credit), 0);
+      const totalQP = courses.reduce((s, c) => s + c.qualityPoint, 0);
+      const gpa = totalCredits > 0 ? totalQP / totalCredits : 0;
+      return { courses, totalCredits, totalQP, gpa };
+    }
+
+    function calcCGPA() {
+      let totalQP = 0, totalCredits = 0;
+      for (const sess of state.sessions) {
+        for (const sem of sess.semesters) {
+          const calc = calcSemester(sem);
+          totalQP += calc.totalQP;
+          totalCredits += calc.totalCredits;
+        }
+      }
+      return totalCredits > 0 ? totalQP / totalCredits : 0;
+    }
+
+    function semesterCount() {
+      let count = 0;
+      for (const sess of state.sessions) count += sess.semesters.length;
+      return count;
+    }
+
+    // ─── Render ───────────────────────────────────────────────────────
+    function render() {
+      renderSessions();
+      renderSemesters();
+      renderCourses();
+      renderSummary();
+    }
+
+    function renderSessions() {
+      const sel = document.getElementById('sessionSelect');
+      sel.innerHTML = '';
+      state.sessions.forEach((s, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = s.name;
+        if (i === state.currentSessionIndex) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderSemesters() {
+      const tabs = document.getElementById('semesterTabs');
+      tabs.innerHTML = '';
+      const sess = currentSession();
+      if (!sess) return;
+      sess.semesters.forEach((sem, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'session-tab' + (i === state.currentSemesterIndex ? ' active' : '');
+        const count = sem.courses.length;
+        btn.innerHTML = `${sem.name} ${count ? `<span class="badge">${count}</span>` : ''}`;
+        btn.addEventListener('click', () => {
+          state.currentSemesterIndex = i;
+          persist();
+          render();
+        });
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderCourses() {
+      const tbody = document.getElementById('coursesBody');
+      const empty = document.getElementById('emptyState');
+      tbody.innerHTML = '';
+      const sem = currentSemester();
+      if (!sem || sem.courses.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      sem.courses.forEach((c, i) => {
+        const calc = calcCourse(c);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td><strong>${escHtml(c.name)}</strong></td>
+      <td>${c.score}</td>
+      <td>${c.credit}</td>
+      <td class="grade-${calc.grade}">${calc.grade}</td>
+      <td>${calc.gradePoint.toFixed(1)}</td>
+      <td>${calc.qualityPoint.toFixed(1)}</td>
+      <td style="text-align:center;white-space:nowrap;">
+        <button class="btn btn-ghost btn-sm btn-icon edit-course" data-index="${i}" title="Edit">✏️</button>
+        <button class="btn btn-ghost btn-sm btn-icon delete-course" data-index="${i}" title="Delete">🗑️</button>
+      </td>
+    `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.edit-course').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.index);
+          const sem = currentSemester();
+          if (sem && sem.courses[idx]) editCourse(idx, sem.courses[idx]);
+        });
+      });
+      document.querySelectorAll('.delete-course').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.index);
+          deleteCourse(idx);
+        });
+      });
+    }
+
+    function renderSummary() {
+      const sem = currentSemester();
+      let gpa = 0, credits = 0, qp = 0, courseCount = 0;
+      if (sem && sem.courses.length > 0) {
+        const calc = calcSemester(sem);
+        gpa = calc.gpa;
+        credits = calc.totalCredits;
+        qp = calc.totalQP;
+        courseCount = sem.courses.length;
+      }
+      document.getElementById('gpaValue').textContent = gpa.toFixed(2);
+      document.getElementById('gpaSub').textContent = `${courseCount} course${courseCount !== 1 ? 's' : ''}`;
+      document.getElementById('creditsValue').textContent = credits;
+      document.getElementById('creditsSub').textContent = 'This semester';
+      document.getElementById('qpValue').textContent = qp.toFixed(1);
+      document.getElementById('qpSub').textContent = 'This semester';
+
+      const cgpa = calcCGPA();
+      document.getElementById('cgpaValue').textContent = cgpa.toFixed(2);
+      document.getElementById('cgpaSub').textContent = `${semesterCount()} semester${semesterCount() !== 1 ? 's' : ''}`;
+    }
+
+    // ─── Courses CRUD ─────────────────────────────────────────────────
+    let editingIndex = -1;
+    const form = document.getElementById('courseFormEl');
+    const nameInput = document.getElementById('courseName');
+    const scoreInput = document.getElementById('courseScore');
+    const creditInput = document.getElementById('courseCredit');
+    const submitBtn = document.getElementById('courseSubmitBtn');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const score = Number(scoreInput.value);
+      const credit = Number(creditInput.value);
+      if (!name) { toast('Please enter a course name', 'error'); return; }
+      if (isNaN(score) || score < 0 || score > 100) { toast('Score must be 0–100', 'error'); return; }
+      if (isNaN(credit) || credit < 1) { toast('Credit load must be at least 1', 'error'); return; }
+
+      const sem = currentSemester();
+      if (editingIndex >= 0) {
+        sem.courses[editingIndex] = { name, score, credit };
+        toast('Course updated', 'success');
+        editingIndex = -1;
+        submitBtn.textContent = '＋ Add Course';
+      } else {
+        sem.courses.push({ name, score, credit });
+        toast('Course added', 'success');
+      }
+      form.reset();
+      persist();
+      render();
+    });
+
+    function editCourse(idx, course) {
+      editingIndex = idx;
+      nameInput.value = course.name;
+      scoreInput.value = course.score;
+      creditInput.value = course.credit;
+      submitBtn.textContent = '✏️ Update Course';
+      nameInput.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteCourse(idx) {
+      showModal('Delete Course', `Remove "${currentSemester().courses[idx].name}"?`, () => {
+        currentSemester().courses.splice(idx, 1);
+        persist();
+        render();
+        toast('Course deleted', 'info');
+      }, 'Delete', 'btn-danger');
+    }
+
+    // ─── Session / Semster Management ─────────────────────────────────
+    document.getElementById('sessionSelect').addEventListener('change', (e) => {
+      state.currentSessionIndex = Number(e.target.value);
+      state.currentSemesterIndex = 0;
+      persist();
+      render();
+    });
+
+    document.getElementById('addSessionBtn').addEventListener('click', () => {
+      showModal('New Session', `
+    <div class="form-group">
+      <label>Session Name</label>
+      <input class="form-input" id="modalInput" placeholder="e.g. 2025/2026" value="${nextSessionName()}">
+    </div>
+  `, () => {
+        const name = document.getElementById('modalInput').value.trim();
+        if (!name) { toast('Enter a session name', 'error'); return; }
+        state.sessions.push({ name, semesters: [{ name: DEFAULT_SEMESTER, courses: [] }] });
+        state.currentSessionIndex = state.sessions.length - 1;
+        state.currentSemesterIndex = 0;
+        persist();
+        render();
+        toast('Session created', 'success');
+      });
+    });
+
+    document.getElementById('renameSessionBtn').addEventListener('click', () => {
+      const sess = currentSession();
+      showModal('Rename Session', `
+    <div class="form-group">
+      <label>New Name</label>
+      <input class="form-input" id="modalInput" value="${sess.name}">
+    </div>
+  `, () => {
+        const name = document.getElementById('modalInput').value.trim();
+        if (!name) { toast('Enter a name', 'error'); return; }
+        sess.name = name;
+        persist();
+        render();
+        toast('Session renamed', 'success');
+      });
+    });
+
+    document.getElementById('deleteSessionBtn').addEventListener('click', () => {
+      if (state.sessions.length <= 1) { toast('Cannot delete the only session', 'error'); return; }
+      const sess = currentSession();
+      showModal('Delete Session', `Delete "${sess.name}" and all its semesters?`, () => {
+        state.sessions.splice(state.currentSessionIndex, 1);
+        if (state.currentSessionIndex >= state.sessions.length) {
+          state.currentSessionIndex = state.sessions.length - 1;
+        }
+        state.currentSemesterIndex = 0;
+        persist();
+        render();
+        toast('Session deleted', 'info');
+      }, 'Delete', 'btn-danger');
+    });
+
+    document.getElementById('addSemesterBtn').addEventListener('click', () => {
+      showModal('New Semester', `
+    <div class="form-group">
+      <label>Semester Name</label>
+      <input class="form-input" id="modalInput" placeholder="e.g. 2nd Semester" value="${nextSemesterName()}">
+    </div>
+  `, () => {
+        const name = document.getElementById('modalInput').value.trim();
+        if (!name) { toast('Enter a semester name', 'error'); return; }
+        currentSession().semesters.push({ name, courses: [] });
+        state.currentSemesterIndex = currentSession().semesters.length - 1;
+        persist();
+        render();
+        toast('Semester created', 'success');
+      });
+    });
+
+    document.getElementById('renameSemesterBtn').addEventListener('click', () => {
+      const sem = currentSemester();
+      showModal('Rename Semester', `
+    <div class="form-group">
+      <label>New Name</label>
+      <input class="form-input" id="modalInput" value="${sem.name}">
+    </div>
+  `, () => {
+        const name = document.getElementById('modalInput').value.trim();
+        if (!name) { toast('Enter a name', 'error'); return; }
+        sem.name = name;
+        persist();
+        render();
+        toast('Semester renamed', 'success');
+      });
+    });
+
+    document.getElementById('deleteSemesterBtn').addEventListener('click', () => {
+      const sess = currentSession();
+      if (sess.semesters.length <= 1) { toast('Cannot delete the only semester', 'error'); return; }
+      const sem = currentSemester();
+      showModal('Delete Semester', `Delete "${sem.name}" and all its courses?`, () => {
+        sess.semesters.splice(state.currentSemesterIndex, 1);
+        if (state.currentSemesterIndex >= sess.semesters.length) {
+          state.currentSemesterIndex = sess.semesters.length - 1;
+        }
+        persist();
+        render();
+        toast('Semester deleted', 'info');
+      }, 'Delete', 'btn-danger');
+    });
+
+    function nextSessionName() {
+      const existing = state.sessions.map(s => s.name);
+      let year = 2025;
+      while (existing.includes(`${year}/${year + 1}`)) year++;
+      return `${year}/${year + 1}`;
+    }
+
+    function nextSemesterName() {
+      const nums = currentSession().semesters.map(s => {
+        const m = s.name.match(/(\d+)/);
+        return m ? parseInt(m[1]) : 0;
+      });
+      const max = nums.length ? Math.max(...nums) : 0;
+      const suffixes = ['st', 'nd', 'rd', 'th'];
+      const n = max + 1;
+      const suf = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
+      return `${n}${suf} Semester`;
+    }
+
+    // ─── Modal ────────────────────────────────────────────────────────
+    function showModal(title, bodyHTML, onConfirm, confirmText = 'Confirm', confirmClass = 'btn-primary') {
+      const overlay = document.getElementById('modalOverlay');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+      confirmBtn.textContent = confirmText;
+      confirmBtn.className = 'btn ' + confirmClass;
+      const cancelBtn = document.getElementById('modalCancelBtn');
+      overlay.classList.add('active');
+
+      const cleanup = () => {
+        overlay.classList.remove('active');
+        confirmBtn.onclick = null;
+        cancelBtn.onclick = null;
+        overlay.onclick = null;
+      };
+
+      confirmBtn.onclick = () => { onConfirm(); cleanup(); };
+      cancelBtn.onclick = cleanup;
+      overlay.onclick = (e) => { if (e.target === overlay) cleanup(); };
+
+      setTimeout(() => {
+        const inp = document.getElementById('modalInput');
+        if (inp) { inp.focus(); inp.select(); }
+      }, 100);
+    }
+
+    // ─── Toast ────────────────────────────────────────────────────────
+    let toastTimeout;
+
+    function toast(message, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.className = 'toast ' + type;
+      clearTimeout(toastTimeout);
+      requestAnimationFrame(() => {
+        el.classList.add('show');
+        toastTimeout = setTimeout(() => el.classList.remove('show'), 2500);
+      });
+    }
+
+    // ─── Theme ─────────────────────────────────────────────────────────
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.themeBtn;
+        document.documentElement.setAttribute('data-theme', theme);
+        state.theme = theme;
+        document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('active', b === btn));
+        persist();
+      });
+    });
+
+    // Init theme
+    if (state.theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.querySelector('[data-theme-btn="dark"]').classList.add('active');
+      document.querySelector('[data-theme-btn="light"]').classList.remove('active');
+    }
+
+    // ─── Export ────────────────────────────────────────────────────────
+    function showExportLoading(show) {
+      document.getElementById('exportLoading').classList.toggle('active', show);
+    }
+
+    document.getElementById('exportPdfBtn').addEventListener('click', exportPDF);
+    document.getElementById('exportPngBtn').addEventListener('click', exportPNG);
+
+    function getExportTitle() {
+      const sess = currentSession();
+      const sem = currentSemester();
+      return `Learner's Grade - ${sess.name} - ${sem.name}`;
+    }
+
+    function exportPDF() {
+      showExportLoading(true);
+      const el = document.createElement('div');
+      el.style.cssText = 'padding:20px;background:#fff;color:#000;font-family:sans-serif;';
+
+      const title = document.createElement('h2');
+      title.textContent = getExportTitle();
+      title.style.cssText = 'text-align:center;margin-bottom:16px;color:#333;';
+      el.appendChild(title);
+
+      const table = document.querySelector('.table-wrap').cloneNode(true);
+      table.querySelector('.table-header')?.remove();
+      el.appendChild(table);
+
+      const sem = currentSemester();
+      if (sem && sem.courses.length > 0) {
+        const calc = calcSemester(sem);
+        const info = document.createElement('div');
+        info.style.cssText = 'margin-top:12px;text-align:right;font-size:14px;color:#555;';
+        info.innerHTML = `
+      <strong>Total Credits:</strong> ${calc.totalCredits} &nbsp;|&nbsp;
+      <strong>GPA:</strong> ${calc.gpa.toFixed(2)} &nbsp;|&nbsp;
+      <strong>CGPA:</strong> ${calcCGPA().toFixed(2)}
+    `;
+        el.appendChild(info);
+      }
+
+      document.body.appendChild(el);
+      html2pdf().set({
+        margin: [0.5, 0.5, 0.5, 0.5],
+        filename: `${getExportTitle()}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      }).from(el).save().then(() => {
+        document.body.removeChild(el);
+        showExportLoading(false);
+        toast('PDF exported', 'success');
+      }).catch(() => {
+        document.body.removeChild(el);
+        showExportLoading(false);
+        toast('PDF export failed', 'error');
+      });
+    }
+
+    function exportPNG() {
+      showExportLoading(true);
+      const el = document.createElement('div');
+      el.style.cssText = 'padding:20px;background:#fff;color:#000;font-family:sans-serif;';
+      const theme = document.documentElement.getAttribute('data-theme');
+
+      const container = document.createElement('div');
+      container.style.cssText = 'max-width:800px;margin:0 auto;';
+
+      const title = document.createElement('h2');
+      title.textContent = getExportTitle();
+      title.style.cssText = 'text-align:center;margin-bottom:16px;color:#333;font-size:20px;';
+      container.appendChild(title);
+
+      const summaryClone = document.getElementById('summaryGrid').cloneNode(true);
+      summaryClone.querySelectorAll('.summary-card').forEach(c => {
+        c.style.cssText = 'padding:10px 14px;background:#f8f9fa;border-radius:8px;border:1px solid #dee2e6;';
+      });
+      container.appendChild(summaryClone);
+
+      const tableWrap = document.querySelector('.table-wrap').cloneNode(true);
+      tableWrap.querySelector('.table-header')?.remove();
+      container.appendChild(tableWrap);
+
+      el.appendChild(container);
+      document.body.appendChild(el);
+
+      html2canvas(el, {
+        scale: 2, useCORS: true, logging: false,
+        backgroundColor: '#ffffff',
+      }).then(canvas => {
+        document.body.removeChild(el);
+        const link = document.createElement('a');
+        link.download = `${getExportTitle()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showExportLoading(false);
+        toast('PNG exported', 'success');
+      }).catch(() => {
+        document.body.removeChild(el);
+        showExportLoading(false);
+        toast('PNG export failed', 'error');
+      });
+    }
+
+    // ─── Helpers ───────────────────────────────────────────────────────
+    function escHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    // ─── Init ──────────────────────────────────────────────────────────
+    render();
+
+    // Keyboard shortcut: Escape modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('modalOverlay').classList.remove('active');
+      }
+    });
+  </script>
+</body>
+
+</html>
